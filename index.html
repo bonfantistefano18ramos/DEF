@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry 100%</title>
+    <style>
+        :root { --bb-green: #1f4724; --bb-light: #369457; --meth-blue: #00d4ff; --purple: #a020f0; }
+        body { margin: 0; background: #000; color: white; font-family: 'Courier New', monospace; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; text-align: center; }
+        .hidden { display: none !important; }
+        .flex { display: flex; flex-direction: column; align-items: center; }
+        
+        /* Intro */
+        .flame { position: absolute; bottom: -20px; width: 2px; height: 100px; background: orange; opacity: 0.5; animation: rise 1s infinite; }
+        @keyframes rise { 100% { transform: translateY(-500px); opacity: 0; } }
+
+        /* Matraccio */
+        .flask { width: 100px; height: 120px; background: rgba(255,255,255,0.1); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); position: relative; border-bottom: 4px solid #fff; }
+        #fill { position: absolute; bottom: 0; width: 100%; background: var(--purple); height: 0%; transition: height 0.1s; }
+
+        /* Cristallo */
+        #block { width: 150px; height: 150px; background: var(--meth-blue); clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%); cursor: pointer; box-shadow: 0 0 20px var(--meth-blue); }
+        .crack { position: absolute; background: white; width: 2px; height: 40px; }
+
+        /* Tester */
+        .monitor { width: 280px; padding: 20px; border: 2px solid #333; background: #050505; color: #0f0; position: relative; }
+        .scan { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0f0; animation: move 1s infinite linear; }
+        @keyframes move { 100% { top: 100%; } }
+        #amore { opacity: 0; transition: 1.5s; font-size: 2.5rem; color: #fff; text-shadow: 0 0 10px var(--meth-blue); }
+
+        /* Card */
+        .card { padding: 30px; border: 2px solid var(--bb-green); background: #0b0e14; border-radius: 20px; max-width: 90%; }
+        button { background: var(--bb-green); color: white; border: 1px solid var(--bb-light); padding: 15px 30px; font-weight: bold; cursor: pointer; margin: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="p1" class="flex">
+        <h2 style="color:var(--bb-light)">“Dicono sia tutto una questione di chimica”</h2>
+        <div id="flame-box"></div>
+    </div>
+
+    <div id="p2" class="hidden flex"></div> <div id="p3" class="hidden flex">
+        <span style="background:var(--bb-green);padding:10px;font-size:2rem">St e So</span>
+    </div>
+
+    <div id="p4" class="hidden flex">
+        <div class="flask"><div id="fill"></div></div>
+        <p>TIENI PREMUTO PER CUCINARE</p>
+    </div>
+
+    <div id="p5" class="hidden flex">
+        <div id="block"></div>
+        <p>CLICCA PER SPEZZARE IL CRISTALLO</p>
+    </div>
+
+    <div id="p6" class="hidden flex">
+        <div class="monitor">
+            <div class="scan"></div>
+            <div id="stat">> ANALYZING...</div>
+            <div id="p-val" style="font-size:3rem"></div>
+            <div id="amore">AMORE</div>
+        </div>
+    </div>
+
+    <div id="p7" class="hidden flex">
+        <h2 style="color:var(--bb-light); padding:20px">Pensi che tutto ciò sia per provarci con te per caso?</h2>
+    </div>
+
+    <div id="p8" class="hidden flex"></div> <div id="p9" class="hidden card flex">
+        <h2>Vuoi essere la mia Valentina?</h2>
+        <div><button onclick="end()">SÌ!</button><button onclick="alert('DING DING DING!')" style="background:#333">NO</button></div>
+    </div>
+
+    <div id="p10" class="hidden flex">
+        <h1 id="final-t">You're goddamn right.</h1>
+        <p style="color:var(--meth-blue)">100% AMORE</p>
+        <div id="final-gif"></div>
+    </div>
+
+    <script>
+        function go(id) {
+            document.querySelectorAll('body > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // Fiamme
+        for(let i=0; i<15; i++) {
+            let f = document.createElement('div'); f.className='flame';
+            f.style.left = Math.random()*100+'%'; f.style.animationDelay = Math.random()+'s';
+            document.getElementById('flame-box').appendChild(f);
+        }
+
+        // START
+        setTimeout(() => {
+            const p2 = document.getElementById('p2');
+            p2.innerHTML = '<img src="https://media.giphy.com/media/QC7UQbxq89MnL9r6AN/giphy.gif" width="250">';
+            go('p2');
+            setTimeout(() => {
+                go('p3');
+                setTimeout(() => go('p4'), 2000);
+            }, 2500);
+        }, 3000);
+
+        // Sintesi
+        let h = 0; let press = false;
+        function cook() {
+            if(press && h < 100) {
+                h += 1; document.getElementById('fill').style.height = h + '%';
+                if(h >= 100) { press = false; go('p5'); }
+                else requestAnimationFrame(cook);
+            }
+        }
+        document.getElementById('p4').onmousedown = () => { press = true; cook(); };
+        document.getElementById('p4').ontouchstart = (e) => { e.preventDefault(); press = true; cook(); };
+        window.onmouseup = window.ontouchend = () => press = false;
+
+        // Shatter
+        let cl = 0;
+        document.getElementById('block').onclick = (e) => {
+            cl++;
+            let cr = document.createElement('div'); cr.className='crack';
+            cr.style.left=e.offsetX+'px'; cr.style.top=e.offsetY+'px';
+            cr.style.transform=`rotate(${Math.random()*360}deg)`;
+            e.target.appendChild(cr);
+            if(cl >= 7) { go('p6'); test(); }
+        };
+
+        // Test Purezza
+        function test() {
+            const v = document.getElementById('p-val');
+            const a = document.getElementById('amore');
+            setTimeout(() => v.innerText = "99.1%", 1000);
+            setTimeout(() => v.innerText = "100%!", 2500);
+            setTimeout(() => a.style.opacity = "1", 3500);
+            setTimeout(() => {
+                go('p7');
+                setTimeout(() => {
+                    document.getElementById('p8').innerHTML = '<img src="https://media.giphy.com/media/y6Inkaz7omxAk/giphy.gif" width="280">';
+                    go('p8');
+                    setTimeout(() => go('p9'), 3000);
+                }, 3000);
+            }, 6000);
+        }
+
+        function end() {
+            go('p10');
+            document.getElementById('final-gif').innerHTML = '<img src="https://media.giphy.com/media/3oFzmkkwfOGlzZ0gxi/giphy.gif" width="280">';
+            setInterval(() => {
+                let heart = document.createElement('div'); heart.innerHTML='❤️';
+                heart.style.position='fixed'; heart.style.left=Math.random()*100+'vw';
+                heart.style.bottom='0'; heart.style.transition='3s';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.style.transform='translateY(-100vh)', 50);
+                setTimeout(() => heart.remove(), 3000);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
